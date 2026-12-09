@@ -1,6 +1,5 @@
 import * as React from "react";
-import SockJS from 'sockjs-client';
-import Stomp, { Frame } from 'stompjs';
+import { Client } from '@stomp/stompjs';
 import { LoadBalancerState } from "./LoadBalancerState";
 import Button from 'react-bootstrap/Button';
 import { RequestsDisplay } from "./RequestsDisplay";
@@ -23,24 +22,23 @@ interface LoadBalancerComponentState {
 
 export class LoadBalancer extends React.Component<LoadBalancerProps, LoadBalancerComponentState, {}> {
 
-  private stompClient: Stomp.Client;
+  private stompClient: Client;
   constructor(props: LoadBalancerProps) {
     super(props);
 
-    let socket = new SockJS(AppConfig.getWebSocketUrl());
-    this.stompClient = Stomp.over(socket);
+    this.stompClient = new Client({ brokerURL: AppConfig.getWebSocketBrokerUrl() });
   }
 
   componentDidMount() {
-    this.stompClient.connect({}, (frame?: Frame) => {});
+    this.stompClient.activate();
   }
 
   componentWillUnmount() {
-    this.stompClient.disconnect(() => {});
+    this.stompClient.deactivate();
   }
 
   onClickGet = async (event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
-    this.stompClient.send("/app/get", {});
+    this.stompClient.publish({ destination: "/app/get", body: "{}" });
   }
 
   onGetValueChange = async (value: String) => {

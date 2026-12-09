@@ -19,6 +19,6 @@ class WebSocketConfig : WebSocketMessageBrokerConfigurer {
     }
 
     override fun registerStompEndpoints(registry: StompEndpointRegistry) {
-        registry.addEndpoint("/loadbalancer-websocket").setAllowedOrigins("*").withSockJS()
+        registry.addEndpoint("/loadbalancer-websocket").setAllowedOrigins("*")
     }
 }

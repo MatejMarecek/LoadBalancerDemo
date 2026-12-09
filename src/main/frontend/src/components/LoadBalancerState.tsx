@@ -1,6 +1,5 @@
 import * as React from "react";
-import SockJS from 'sockjs-client';
-import Stomp, { Frame } from 'stompjs';
+import { Client, IMessage } from '@stomp/stompjs';
 import Container from 'react-bootstrap/Container';
 import Row from 'react-bootstrap/Row';
 import Col from 'react-bootstrap/Col';
@@ -23,25 +22,25 @@ export interface LoadBalancerStateData {
 
 export class LoadBalancerState extends React.Component<LoadBalancerStateProps, LoadBalancerStateData, {}> {
 
-  private stompClient : Stomp.Client;
+  private stompClient : Client;
 
   constructor(props: LoadBalancerStateProps) {
     super(props);
 
-    var socket = new SockJS(AppConfig.getWebSocketUrl());
-    this.stompClient = Stomp.over(socket);
+    this.stompClient = new Client({ brokerURL: AppConfig.getWebSocketBrokerUrl() });
   }
 
   componentDidMount() {
-    this.stompClient.connect({}, (frame?: Frame) => {
+    this.stompClient.onConnect = () => {
         this.stompClient.subscribe('/topic/loadbalancer/state', (loadBalancerState) => {
-          this.updateLoadBalancerState(JSON.parse(loadBalancerState.body));
+          this.updateLoadBalancerState(JSON.parse((loadBalancerState as IMessage).body));
         });
-      });
+      };
+    this.stompClient.activate();
   }
 
   componentWillUnmount() {
-    this.stompClient.disconnect(() => {});
+    this.stompClient.deactivate();
   }
 
   updateLoadBalancerState(data : LoadBalancerStateData) {

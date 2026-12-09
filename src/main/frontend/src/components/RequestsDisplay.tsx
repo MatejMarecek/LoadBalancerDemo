@@ -1,6 +1,5 @@
 import * as React from "react";
-import SockJS from 'sockjs-client';
-import Stomp from 'stompjs';
+import { Client, IMessage } from '@stomp/stompjs';
 import Badge from 'react-bootstrap/Badge';
 import { AppConfig } from "../AppConfig";
 
@@ -16,7 +15,7 @@ export interface RequestsDisplayData {
 
 export class RequestsDisplay extends React.Component<RequestsDisplayProps, RequestsDisplayData, {}> {
 
-  private stompClient : Stomp.Client;
+  private stompClient : Client;
 
   constructor(props: RequestsDisplayProps) {
     super(props);
@@ -25,20 +24,20 @@ export class RequestsDisplay extends React.Component<RequestsDisplayProps, Reque
       receivedValue : props?.initValue ?? 'NONE'
     }
 
-    let socket = new SockJS(AppConfig.getWebSocketUrl());
-    this.stompClient = Stomp.over(socket);
+    this.stompClient = new Client({ brokerURL: AppConfig.getWebSocketBrokerUrl() });
   }
 
   componentDidMount() {
-    this.stompClient.connect({}, () => {
+    this.stompClient.onConnect = () => {
       this.stompClient.subscribe('/topic/get', (response) => {
-        this.updateGetResponse(response.body);
+        this.updateGetResponse((response as IMessage).body);
       });
-    });
+    };
+    this.stompClient.activate();
   }
 
   componentWillUnmount() {
-    this.stompClient.disconnect(() => {});
+    this.stompClient.deactivate();
   }
 
   updateGetResponse(value : String) {

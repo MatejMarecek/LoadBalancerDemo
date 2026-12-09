@@ -17,6 +17,15 @@ class AppConfig {
                                     'http://localhost:8080/loadbalancer-websocket';
   }
 
+  public static getWebSocketBrokerUrl() {
+    const url = AppConfig.getWebSocketUrl();
+    if (url.startsWith('/')) {
+      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      return `${protocol}//${window.location.host}${url}`;
+    }
+    return url.replace(/^http/, 'ws');
+  }
+
   public static getProviderConfigUrl() : string {
     return '/provider/default/configuration';
   }
